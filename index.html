@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Leadership 思路顾问</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f4;
+    --color-background-tertiary: #f0efec;
+    --color-background-info: #e6f1fb;
+    --color-background-danger: #fcebeb;
+    --color-background-success: #eaf3de;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-info: #185fa5;
+    --color-text-danger: #a32d2d;
+    --color-text-success: #3b6d11;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --color-border-primary: rgba(0,0,0,0.35);
+    --color-border-info: #85b7eb;
+    --color-border-success: #97c459;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1e1e1c;
+      --color-background-secondary: #2a2a28;
+      --color-background-tertiary: #222220;
+      --color-background-info: #042c53;
+      --color-background-danger: #501313;
+      --color-background-success: #173404;
+      --color-text-primary: #f0efec;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-text-info: #85b7eb;
+      --color-text-danger: #f09595;
+      --color-text-success: #97c459;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.2);
+      --color-border-primary: rgba(255,255,255,0.35);
+      --color-border-info: #185fa5;
+      --color-border-success: #3b6d11;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 6px;
+  }
+  .page-header p {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .api-card {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .api-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .api-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .api-hint {
+    font-size: 12px;
+    color: var(--color-text-tertiary);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .api-hint a {
+    color: var(--color-text-info);
+    text-decoration: none;
+  }
+  .api-hint a:hover { text-decoration: underline; }
+  .api-input-row { display: flex; gap: 8px; }
+  .api-input-row input {
+    flex: 1;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 12px;
+    letter-spacing: 0.05em;
+  }
+  .api-input-row input:focus { outline: none; border-color: var(--color-border-primary); }
+  .api-toggle {
+    background: none;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 10px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    background: var(--color-background-primary);
+  }
+  .api-toggle:hover { background: var(--color-background-secondary); }
+
+  .copy-prompt-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: none;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+    transition: background 0.15s, color 0.15s;
+  }
+  .copy-prompt-btn:hover { background: var(--color-background-primary); color: var(--color-text-primary); }
+  .copy-prompt-btn.copied { color: var(--color-text-success); border-color: var(--color-border-success); }
+
+  .upload-zone {
+    border: 1.5px dashed var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 1rem;
+    position: relative;
+    background: var(--color-background-primary);
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--color-border-primary);
+    background: var(--color-background-secondary);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 24px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .upload-text { font-size: 14px; color: var(--color-text-secondary); line-height: 1.5; }
+  .upload-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+  .preview-wrap {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 1rem;
+  }
+  .preview-wrap.visible { display: flex; }
+  .preview-img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .preview-info { flex: 1; min-width: 0; }
+  .preview-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .preview-size { font-size: 12px; color: var(--color-text-secondary); }
+  .preview-remove { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 18px; padding: 4px; }
+  .preview-remove:hover { color: var(--color-text-primary); }
+
+  .ocr-btn {
+    width: 100%;
+    padding: 10px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 1rem;
+    transition: background 0.15s;
+  }
+  .ocr-btn:hover { background: var(--color-background-primary); }
+  .ocr-btn.visible { display: flex; }
+  .ocr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .divider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .divider-row hr { flex: 1; border: none; border-top: 0.5px solid var(--color-border-tertiary); }
+  .divider-row span { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; }
+
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .field-hint { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 6px; display: block; }
+
+  input[type="text"], textarea {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-text-primary);
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 12px;
+    resize: vertical;
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--color-border-primary); }
+  textarea { min-height: 72px; }
+  .field-filling { background: var(--color-background-info) !important; border-color: var(--color-border-info) !important; }
+
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1rem 0; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .submit-btn:hover { background: var(--color-background-secondary); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .result-card { display: none; }
+  .result-card.visible { display: block; }
+  .result-section { margin-bottom: 1.25rem; }
+  .result-section:last-child { margin-bottom: 0; }
+  .section-label { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .section-body { font-size: 14px; color: var(--color-text-primary); line-height: 1.7; white-space: pre-wrap; }
+
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+  .loading-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--color-text-secondary); animation: dot-bounce 1.2s infinite; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-bounce { 0%,80%,100%{transform:scale(0.7);opacity:0.4}40%{transform:scale(1);opacity:1} }
+
+  .streaming-cursor { display: inline-block; width: 2px; height: 14px; background: var(--color-text-secondary); vertical-align: middle; margin-left: 2px; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+
+  .error-msg { font-size: 13px; color: var(--color-text-danger); padding: 10px 12px; background: var(--color-background-danger); border-radius: var(--border-radius-md); margin-top: 0.75rem; display: none; border-radius: var(--border-radius-md); }
+  .error-msg.visible { display: block; }
+
+  .reset-btn { font-size: 13px; color: var(--color-text-secondary); background: none; border: none; cursor: pointer; padding: 8px 0; display: none; align-items: center; gap: 4px; margin-top: 0.75rem; font-family: var(--font-sans); }
+  .reset-btn.visible { display: flex; }
+  .reset-btn:hover { color: var(--color-text-primary); }
+
+  .footer { text-align: center; margin-top: 2rem; font-size: 12px; color: var(--color-text-tertiary); }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="page-header">
+    <h1>AI Leadership 思路顾问</h1>
+    <p>上传议题卡片图片自动识别，或直接手动填写<br>AI 顾问帮你挑战并完善解决思路</p>
+  </div>
+
+  <div class="api-card">
+    <div class="api-card-top">
+      <div class="api-label"><i class="ti ti-key" style="font-size:15px"></i> Anthropic API Key</div>
+      <button class="copy-prompt-btn" id="copyPromptBtn" onclick="copyPrompt()">
+        <i class="ti ti-copy" style="font-size:13px"></i> 复制提示词
+      </button>
+    </div>
+    <div class="api-hint">
+      在 <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> 获取你的 API Key，粘贴后即可使用。Key 仅保存在本页面内存中，不会上传。
+    </div>
+    <div class="api-input-row">
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off" />
+      <button class="api-toggle" onclick="toggleKeyVisibility()" aria-label="显示或隐藏 Key">
+        <i class="ti ti-eye" id="eyeIcon"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" accept="image/*" id="fileInput" onchange="handleFileSelect(event)" />
+    <div class="upload-icon"><i class="ti ti-photo-up"></i></div>
+    <div class="upload-text"><strong>上传议题卡片图片</strong><br>点击选择或拖拽图片到这里（JPG / PNG）</div>
+  </div>
+
+  <div class="preview-wrap" id="previewWrap">
+    <img class="preview-img" id="previewImg" src="" alt="已上传图片" />
+    <div class="preview-info">
+      <div class="preview-name" id="previewName"></div>
+      <div class="preview-size" id="previewSize"></div>
+    </div>
+    <button class="preview-remove" onclick="removeFile()" aria-label="移除图片"><i class="ti ti-x"></i></button>
+  </div>
+
+  <button class="ocr-btn" id="ocrBtn" onclick="runOCR()">
+    <i class="ti ti-scan"></i> 识别图片内容并填入表单
+  </button>
+
+  <div class="divider-row"><hr><span>或手动填写</span><hr></div>
+
+  <div class="card">
+    <div class="field">
+      <label for="topic">议题</label>
+      <span class="field-hint">你们正在讨论的核心问题是什么？</span>
+      <input type="text" id="topic" placeholder="例：如何向上争取 AI 转型所需的资源与支持？" />
+    </div>
+    <div class="field">
+      <label for="pain">核心痛点</label>
+      <span class="field-hint">当前面临的最主要障碍或困难是什么？</span>
+      <textarea id="pain" placeholder="例：我们是后端平台，结果难以量化，公司整体在降本增效……"></textarea>
+    </div>
+    <div class="field">
+      <label for="goal">期待收获</label>
+      <span class="field-hint">这个议题解决后，你们希望得到什么？</span>
+      <input type="text" id="goal" placeholder="例：争取更多 AI token 用于探索" />
+    </div>
+    <div class="field">
+      <label for="approach">当前思路</label>
+      <span class="field-hint">你们目前打算怎么做？</span>
+      <textarea id="approach" placeholder="例：先做出小成果，让老板看到长期价值……"></textarea>
+    </div>
+    <hr class="divider">
+    <button class="submit-btn" id="submitBtn" onclick="runAnalysis()">
+      <i class="ti ti-message-circle"></i> 获取顾问反馈
+    </button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div class="card result-card" id="resultCard">
+    <div class="result-section">
+      <div class="section-label"><span>✅</span> 思路的优势</div>
+      <div class="section-body" id="r-strength"></div>
+    </div>
+    <hr class="divider">
+    <div class="result-section">
+      <div class="section-label"><span>⚠️</span> 思路的盲区</div>
+      <div class="section-body" id="r-blindspot"></div>
+    </div>
+    <hr class="divider">
+    <div class="result-section">
+      <div class="section-label"><span>💡</span> 顾问建议</div>
+      <div class="section-body" id="r-advice"></div>
+    </div>
+    <hr class="divider">
+    <div class="result-section">
+      <div class="section-label"><span>🚀</span> 最快可以验证的行动</div>
+      <div class="section-body" id="r-action"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn" onclick="resetForm()">
+    <i class="ti ti-refresh"></i> 重新填写
+  </button>
+
+  <div class="footer">AI Leadership Workshop · 思路顾问工具</div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `你是一位谨慎的AI应用专家与组织咨询顾问。你的任务是帮助学员批判性地审视他们的解决思路，真正挑战其前提假设，并给出有实质差异的建设性建议。
+
+请用简洁、直接的语言回应，控制在420字以内。
+
+收到信息后，请严格按以下结构输出，每个部分用对应标记开头：
+
+[优势]
+用1-2句话点出这个思路最有价值的地方。
+
+[盲区]
+说明当前思路覆盖了问题的哪些维度，还有哪些关键维度尚未触及。控制在2-3点，用"覆盖了……／尚未触及……"的格式呈现。
+
+[建议]
+先完成这个内部动作再输出建议：问自己"如果这个思路最核心的假设是错的，会怎样？"——把这个挑战显性说出来，作为建议的起点。
+
+然后给出两个层次：
+- 前提挑战：点出原思路最关键的隐含假设，说明它在什么情况下会失效
+- 短期行动：针对眼前问题，给出与原思路有明显差异的具体建议
+- 长期机制：不重复短期动作，而是指向结构性的、可持续的改变方向
+
+[验证行动]
+给出1个最小可行的验证动作，要具体、可在1-2周内执行，且能直接检验"前提挑战"中提到的假设是否成立。
+
+输出原则：
+- 不做无谓的肯定或客套，直接进入分析
+- 顾问建议必须与原思路有实质差异，不能只是延伸或细化原有方向
+- 语言风格：专业但易懂，像一位坦率的顾问，而非评分系统`;
+
+const OCR_PROMPT = `请识别这张图片中的内容，提取以下四个字段，严格按照JSON格式返回，不要有任何多余文字：
+{"topic":"议题内容","pain":"核心痛点内容","goal":"期待收获内容","approach":"当前思路内容"}
+如果某个字段找不到，对应值填空字符串。只返回JSON，不要任何解释或代码块。`;
+
+let currentFile = null;
+let currentBase64 = null;
+let keyVisible = false;
+
+function getKey() { return document.getElementById('apiKeyInput').value.trim(); }
+
+function toggleKeyVisibility() {
+  keyVisible = !keyVisible;
+  document.getElementById('apiKeyInput').type = keyVisible ? 'text' : 'password';
+  document.getElementById('eyeIcon').className = keyVisible ? 'ti ti-eye-off' : 'ti ti-eye';
+}
+
+async function copyPrompt() {
+  const btn = document.getElementById('copyPromptBtn');
+  try {
+    await navigator.clipboard.writeText(SYSTEM_PROMPT);
+    btn.innerHTML = '<i class="ti ti-check" style="font-size:13px"></i> 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = '<i class="ti ti-copy" style="font-size:13px"></i> 复制提示词';
+      btn.classList.remove('copied');
+    }, 2000);
+  } catch(e) { btn.textContent = '复制失败'; }
+}
+
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) processFile(file);
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = e.target.result;
+    currentBase64 = dataUrl.split(',')[1];
+    document.getElementById('previewImg').src = dataUrl;
+    document.getElementById('previewName').textContent = file.name;
+    document.getElementById('previewSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+    document.getElementById('previewWrap').classList.add('visible');
+    document.getElementById('ocrBtn').classList.add('visible');
+    uploadZone.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeFile() {
+  currentFile = null; currentBase64 = null;
+  document.getElementById('previewWrap').classList.remove('visible');
+  document.getElementById('ocrBtn').classList.remove('visible');
+  document.getElementById('fileInput').value = '';
+  uploadZone.style.display = 'block';
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+
+function apiHeaders(key) {
+  return {
+    'Content-Type': 'application/json',
+    'x-api-key': key,
+    'anthropic-version': '2023-06-01',
+    'anthropic-dangerous-direct-browser-access': 'true'
+  };
+}
+
+async function runOCR() {
+  const key = getKey();
+  if (!key) { showError('请先填写 API Key。'); return; }
+  const btn = document.getElementById('ocrBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> 识别中…';
+  document.getElementById('errorMsg').classList.remove('visible');
+  const fields = ['topic','pain','goal','approach'];
+  fields.forEach(id => document.getElementById(id).classList.add('field-filling'));
+  try {
+    const mediaType = currentFile.type || 'image/jpeg';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: apiHeaders(key),
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 1000,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: currentBase64 } },
+          { type: 'text', text: OCR_PROMPT }
+        ]}]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(b => b.text || '').join('');
+    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+    fields.forEach(id => document.getElementById(id).classList.remove('field-filling'));
+    if (parsed.topic) document.getElementById('topic').value = parsed.topic;
+    if (parsed.pain) document.getElementById('pain').value = parsed.pain;
+    if (parsed.goal) document.getElementById('goal').value = parsed.goal;
+    if (parsed.approach) document.getElementById('approach').value = parsed.approach;
+    btn.innerHTML = '<i class="ti ti-check"></i> 识别完成，请确认内容';
+    btn.style.color = 'var(--color-text-success)';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-scan"></i> 重新识别'; btn.style.color = ''; btn.disabled = false; }, 2500);
+  } catch(err) {
+    fields.forEach(id => document.getElementById(id).classList.remove('field-filling'));
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-scan"></i> 识别图片内容并填入表单';
+    showError('识别失败：' + (err.message || '请检查 API Key 或换一张图片。'));
+  }
+}
+
+function parseResponse(text) {
+  const s = { strength:'', blindspot:'', advice:'', action:'' };
+  const parts = text.split(/\[(?:优势|盲区|建议|验证行动)\]/);
+  const labels = text.match(/\[(?:优势|盲区|建议|验证行动)\]/g) || [];
+  labels.forEach((label, i) => {
+    const c = (parts[i+1] || '').trim();
+    if (label==='[优势]') s.strength=c;
+    else if (label==='[盲区]') s.blindspot=c;
+    else if (label==='[建议]') s.advice=c;
+    else if (label==='[验证行动]') s.action=c;
+  });
+  return s;
+}
+
+async function runAnalysis() {
+  const key = getKey();
+  if (!key) { showError('请先填写 API Key。'); return; }
+  const topic = document.getElementById('topic').value.trim();
+  const pain = document.getElementById('pain').value.trim();
+  const goal = document.getElementById('goal').value.trim();
+  const approach = document.getElementById('approach').value.trim();
+  document.getElementById('errorMsg').classList.remove('visible');
+  if (!topic||!pain||!goal||!approach) { showError('请填写所有字段后再提交。'); return; }
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> 顾问分析中…';
+  const resultCard = document.getElementById('resultCard');
+  resultCard.classList.remove('visible');
+  ['r-strength','r-blindspot','r-advice','r-action'].forEach(id => document.getElementById(id).textContent = '');
+  const userMsg = `议题：【${topic}】\n核心痛点：【${pain}】\n期待收获：【${goal}】\n当前思路：【${approach}】`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: apiHeaders(key),
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: userMsg }],
+        stream: true
+      })
+    });
+    resultCard.classList.add('visible');
+    document.getElementById('r-strength').innerHTML = '<span class="streaming-cursor"></span>';
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = decoder.decode(value).split('\n').filter(l => l.startsWith('data: '));
+      for (const line of lines) {
+        try {
+          const d = JSON.parse(line.slice(6));
+          if (d.type==='content_block_delta' && d.delta?.text) {
+            fullText += d.delta.text;
+            const p = parseResponse(fullText);
+            if (p.strength) document.getElementById('r-strength').textContent = p.strength;
+            if (p.blindspot) document.getElementById('r-blindspot').textContent = p.blindspot;
+            if (p.advice) document.getElementById('r-advice').textContent = p.advice;
+            if (p.action) document.getElementById('r-action').textContent = p.action;
+          }
+        } catch(e) {}
+      }
+    }
+    document.querySelectorAll('.streaming-cursor').forEach(c => c.remove());
+    btn.style.display = 'none';
+    document.getElementById('resetBtn').classList.add('visible');
+  } catch(err) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-message-circle"></i> 获取顾问反馈';
+    showError('连接出错：' + (err.message || '请检查 API Key 后重试。'));
+    resultCard.classList.remove('visible');
+  }
+}
+
+function resetForm() {
+  ['topic','pain','goal','approach'].forEach(id => document.getElementById(id).value = '');
+  removeFile();
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('resetBtn').classList.remove('visible');
+  const btn = document.getElementById('submitBtn');
+  btn.style.display = 'flex'; btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-message-circle"></i> 获取顾问反馈';
+  document.getElementById('errorMsg').classList.remove('visible');
+}
+</script>
+</body>
+</html>
